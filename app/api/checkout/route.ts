@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
-// Initialize Stripe with your Secret Key from .env file
-// @ts-ignore
+// እዚህ ጋር 'as any' መጨመራችን Vercel ስህተት እንዳያሳይ ያደርገዋል
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2023-10-16", // This will now bypass the strict type check
+  apiVersion: "2023-10-16" as any, 
 });
 
 export async function POST() {
   try {
-    // Create a Stripe Checkout Session
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: [
@@ -18,20 +16,18 @@ export async function POST() {
             currency: "usd",
             product_data: {
               name: "Stephen's AI Credits",
-              description: "Purchase $10.00 credits for Stephen's AI voice calls",
+              description: "Purchase credits for Stephen's AI voice calls",
             },
-            unit_amount: 1000, // $10.00 in cents
+            unit_amount: 1000, 
           },
           quantity: 1,
         },
       ],
       mode: "payment",
-      // Redirect URLs after payment process
       success_url: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard?success=true`,
       cancel_url: `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard?canceled=true`,
     });
 
-    // Return the session URL to the frontend
     return NextResponse.json({ url: session.url });
   } catch (error: any) {
     console.error("Stripe Checkout Error:", error);
